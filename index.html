@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="UTF-8">
+<title>Trips-Traps-Trull</title>
+<style>
+  body { font-family: Arial; text-align: center; }
+  .board {
+    display: grid;
+    grid-template-columns: repeat(3, 100px);
+    gap: 5px;
+    justify-content: center;
+    margin-top: 20px;
+  }
+  .cell {
+    width: 100px;
+    height: 100px;
+    font-size: 2em;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<h1>Trips-Traps-Trull</h1>
+<p id="status">Mängija X kord</p>
+
+<div class="board" id="board"></div>
+<button onclick="reset()">Alusta uuesti</button>
+
+<script>
+let board = ["", "", "", "", "", "", "", "", ""];
+let current = "X";
+let gameOver = false;
+
+const boardEl = document.getElementById("board");
+const statusEl = document.getElementById("status");
+
+function draw() {
+  boardEl.innerHTML = "";
+  board.forEach((cell, i) => {
+    const btn = document.createElement("button");
+    btn.className = "cell";
+    btn.innerText = cell;
+    btn.onclick = () => move(i);
+    boardEl.appendChild(btn);
+  });
+}
+
+function move(i) {
+  if (board[i] !== "" || gameOver) return;
+
+  board[i] = current;
+
+  if (checkWin()) {
+    statusEl.innerText = `Mängija ${current} võitis!`;
+    gameOver = true;
+  } else if (board.every(c => c !== "")) {
+    statusEl.innerText = "Viik!";
+    gameOver = true;
+  } else {
+    current = current === "X" ? "O" : "X";
+    statusEl.innerText = `Mängija ${current} kord`;
+  }
+
+  draw();
+}
+
+function checkWin() {
+  const wins = [
+    [0,1,2],[3,4,5],[6,7,8],
+    [0,3,6],[1,4,7],[2,5,8],
+    [0,4,8],[2,4,6]
+  ];
+  return wins.some(comb =>
+    comb.every(i => board[i] === current)
+  );
+}
+
+function reset() {
+  board = ["", "", "", "", "", "", "", "", ""];
+  current = "X";
+  gameOver = false;
+  statusEl.innerText = "Mängija X kord";
+  draw();
+}
+
+draw();
+</script>
+
+</body>
+</html>
